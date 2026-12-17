@@ -9,7 +9,7 @@ import sys
 import tempfile
 import threading
 import zipfile
-from tkinter import filedialog
+from tkinter import filedialog, font as tkfont
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -344,6 +344,12 @@ check("DNS GUI report retains adapter labels and CDN note",
 check("DNS button returns after worker completion",
       app.dns_btn["text"] == "▶ Проверить" and str(app.dns_btn["state"]) == "normal",
       repr((app.dns_btn["text"], app.dns_btn["state"])))
+note_text = "ОТЛИЧАЕТСЯ от большинства; возможен CDN"
+note_width = int(app.dns_tree.column("note", "width"))
+note_text_width = tkfont.nametofont("TkDefaultFont").measure(note_text)
+check("DNS Note column fits the full common note and stretches",
+      note_width >= note_text_width + 8 and int(app.dns_tree.column("note", "stretch")) == 1,
+      repr((note_width, note_text_width, app.dns_tree.column("note", "stretch"))))
 
 app.site_report_text = "site-proof"
 app.server_report_text = "server-proof"

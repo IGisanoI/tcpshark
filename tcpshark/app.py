@@ -332,7 +332,7 @@ class App(tk.Tk):
             self.dns_tree.column(c, width=170 if c == "server" else
                                  (330 if c == "answers" else 80),
                                  anchor="w", stretch=(c == "answers"))
-        self.dns_tree.column("note", width=150)
+        self.dns_tree.column("note", width=280, stretch=True)
         dsb = ttk.Scrollbar(dframe, orient="vertical", command=self.dns_tree.yview)
         self.dns_tree.configure(yscrollcommand=dsb.set)
         self.dns_tree.pack(side="left", fill="both", expand=True)

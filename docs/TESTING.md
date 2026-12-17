@@ -100,10 +100,11 @@ hop обновляет адрес и статистику.
 ```
 python tests\site_dns_test.py
 ```
-25 проверок: полный URL/path/query, запрет нестандартного порта, fake DNS с
+26 проверок: полный URL/path/query, запрет нестандартного порта, fake DNS с
 A/NXDOMAIN/no-A/SERVFAIL/timeout/wrong-ID/stop, метки адаптеров, реальный local
 HTTP Host+path, redirect/final URL, правильный SNI при выбранном IP, все IPv4,
 CDN-различия без verdict, Copy/Save, DNS GUI и три отчёта в escalation ZIP.
+v1.12.2: Tk font measurement общей CDN-заметки, ширина Note ≥ text+padding и stretch=True.
 Должен напечатать `SITE/DNS OK`.
 
 Дополнительные release-проверки:

@@ -36,6 +36,7 @@
 - **D23 (2026-12-18):** Danil chose repository deletion and recreation under the same `tcpshark` name after the old commit survived the history rewrite. Preserve the private mirror, clean source and verified v1.12.0 ZIP locally. Recreate the repository as PRIVATE, restore only the clean source/release, and verify the old commit is unavailable. Public visibility still requires separate approval.
 - **D24 (2026-12-18):** Danil explicitly approved public visibility after the recreated private repository passed old-SHA 404, clean-ref and release-hash verification. Change only visibility; no further application changes belong to this step.
 - **D25 (2026-12-18):** Fix scaling with a 1000×500 minimum window, unchanged 1100×600 default, and environment actions packed below the expanding report. Strengthen the layout audit to cover minimum enforcement, labels, nested controls, tab strip and bottom bar. Publish a normal public v1.12.1 release without history rewriting.
+- **D26 (2026-12-18):** DNS Note gets a 280 px initial width and `stretch=True`, so the full common CDN note fits at the 1000×500 minimum and receives extra space on resize. Add a real Tk text-width regression and publish a normal public v1.12.2 release.
 
 ## 3. History
 
@@ -437,11 +438,24 @@
 - Published as a normal public v1.12.1 commit/pre-release. Clean v1.12.0 remains available;
   no history rewrite. Danil's display-scaling field check remains the final real-use gate.
 
+### Session 21 (2026-12-18) — full DNS Note column, v1.12.2
+- Danil's three screenshots showed that Note stayed narrow at every window size.
+  Root cause: fixed 150 px width and no stretch, while the common CDN note requires
+  260 px before cell padding. Approved option 1 (D26): 280 px + stretch, no scrollbar.
+- Added a controlled regression that measures the real Russian text with Tk font and
+  requires sufficient width plus `stretch=True`. Other columns and minimum size remain.
+- Captured the DNS tab at 1000×500 with the real warning row; the complete message
+  `ОТЛИЧАЕТСЯ от большинства; возможен CDN` is visible.
+- Verification: 95 smoke + 26 controlled site/DNS checks, minimum-layout audit,
+  packaged launch and ZIP integrity PASS. EXE 11,423,423 bytes; ZIP 11,144,408 bytes;
+  SHA-256 `f0e5b0f2d93236c63121b5ceaa91e930818d0f8608d6db19c1431eca36eae2a5`.
+- Published as a normal public v1.12.2 commit/pre-release. Earlier clean releases remain.
+
 ## 4. Files
 | File | State |
 | --- | --- |
 | `C:\LLM\Goodline\TcpShark\` | Published canonical v1.10.1, untouched in session 16 |
-| `C:\LLM\Goodline\App\TcpShark\` | **v1.12.1 working source + verified public release** |
+| `C:\LLM\Goodline\App\TcpShark\` | **v1.12.2 working source + verified public release** |
 | `C:\LLM\Goodline\App\TcpShark_v1.2_full.zip` | Original v1.2 archive, retained |
 | `C:\LLM\Goodline\App\legacy-builds\` | 11 historical release ZIPs, hash-verified |
 | `C:\LLM\Goodline\App\field_*\` | Evidence/reports/screenshots; six-tab minimum-size proof added 2026-12-18 |
@@ -449,13 +463,13 @@
 | `build.py` | Build pipeline, tested — produces exe + colleague zip |
 | `README.md` | Russian project guide, published on GitHub |
 | `tests\smoke_test.py` | 95 checks including manual iperf and silent trace tails, PASS |
-| `tests\site_dns_test.py` | 25 controlled website/DNS/report checks, PASS |
+| `tests\site_dns_test.py` | 26 controlled website/DNS/report checks including real Note text width, PASS |
 | `tests\layout_audit.py` | Enforced 1000×500 minimum; labels/nested controls/tab strip/bottom gate, PASS |
 | `tests\iperf_live_audit.py` | Earlier real startup/final summary gate, unchanged |
 | `tests\package_audit.py` | Packaged launch + PrintWindow + ZIP gate, PASS |
 | `tools\split_source.py` | The v1.2→package slicer (historical record) |
-| `docs\` | 6 docs, updated through v1.12.1 scaling work |
-| `App\TcpShark\dist\` | TcpShark_v1.12.1.zip + EXE 11,422,619 bytes, verified |
+| `docs\` | 6 docs, updated through v1.12.2 DNS column work |
+| `App\TcpShark\dist\` | TcpShark_v1.12.2.zip + EXE 11,423,423 bytes, verified |
 
 ## 5. To-do
 
@@ -468,6 +482,7 @@
 - [ ] Field-check v1.11.0 on the same website from office and subscriber PCs; compare reports
 - [ ] Field-check v1.12.0: enter a real iperf server and repeat the previously truncated ICMP-blocked trace
 - [ ] Field-check v1.12.1 at Danil's display scaling: try to shrink below 1000×500 and inspect all six tabs
+- [ ] Field-check v1.12.2 DNS Note: confirm the full CDN note at minimum size and after resizing columns/window
 ### Comprehensive programme (agreed 2026-11-29; D12–D15)
 
 **Phase A — reliability first (code complete in v1.6.0)**
@@ -531,17 +546,16 @@
 - No partner ideas list; no internal Goodline software integration (D5/D8).
 
 ### Handoff for the next chat
-- Current build: `C:\LLM\Goodline\App\TcpShark\dist\TcpShark_v1.12.1.zip`.
-  Minimum window 1000×500 is enforced; environment actions sit below the report.
-  Manual unsaved iperf and silent trace tails through TTL 30 remain unchanged.
-- Gates: 95 smoke + 25 controlled site/DNS checks, strengthened six-tab layout,
-  packaged launch and valid ZIP all PASS. All six minimum-size screenshots were opened
-  and visually checked in `App\field_20261218\minimum`; package screenshot is
-  `App\TcpShark_v1.12.1_preview.png`.
-- GitHub is PUBLIC. v1.12.1 is a normal commit/pre-release; clean v1.12.0 remains.
-  Repository recreation removed the old private-address history (D23/D24).
-- Next field gates: at Danil's display scaling, try to shrink below 1000×500 and inspect
-  all six tabs. Also run manual iperf and repeat the previously truncated trace.
+- Current build: `C:\LLM\Goodline\App\TcpShark\dist\TcpShark_v1.12.2.zip`.
+  DNS Note starts at 280 px and stretches; the common CDN warning fits at 1000×500.
+  Minimum window, environment actions, manual iperf and trace behavior stay unchanged.
+- Gates: 95 smoke + 26 controlled site/DNS checks, strengthened six-tab layout,
+  packaged launch and valid ZIP all PASS. The full-note DNS screenshot was opened in
+  `App\field_20261218\minimum\dns_v1.12.2.png`; package screenshot is
+  `App\TcpShark_v1.12.2_preview.png`.
+- GitHub is PUBLIC. v1.12.2 is a normal commit/pre-release; earlier clean releases remain.
+- Next field gates: confirm the full DNS Note at minimum size and after resizing. Also
+  check minimum-window behavior, manual iperf and the previously truncated trace.
 - Previous capture field gate PASSED. OBS and one-button work stay dropped. No IPv6
   expansion (D15). HTTPS still hides content (D16); no-SNI names are never invented.
 
