@@ -116,8 +116,10 @@ python tests\package_audit.py
 Tk mainloop. С `-i60` промежуточных interval-строк не ждём: проверяем, что стартовая
 строка видна ДО exit, а финальный receiver summary доходит. Ручной `update()` для
 такого фонового теста не подходит: after-callbacks из worker могут не идти.
-`layout_audit.py` проверяет границы кнопок/полей на всех шести вкладках при
-1100×500 и 900×500. `package_audit.py` запускает именно dist\TcpShark.exe,
+`layout_audit.py` проверяет enforced minimum 1000×500, запрет geometry 533×484,
+границы и requested size вложенных controls/labels, notebook/tab strip и нижнюю
+панель на всех шести вкладках при 1100×500 и 1000×500.
+`package_audit.py` запускает именно dist\TcpShark.exe,
 ждёт реальное окно, сохраняет скриншот, закрывает его через WM_CLOSE и проверяет
 ZIP (целостность, README + EXE, совпадение размера EXE). Для скриншота нужен Pillow
 в тестовом Python; само приложение по-прежнему использует только stdlib.

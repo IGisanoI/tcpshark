@@ -3,7 +3,7 @@
 import os
 import sys
 
-VERSION = "1.12.0"
+VERSION = "1.12.1"
 APP_TITLE = "TcpShark — TCP connections & traffic dump"
 
 # Next to the exe when frozen (PyInstaller), next to the project root in source runs.

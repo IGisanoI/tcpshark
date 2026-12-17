@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Headless geometry audit: report visible controls clipped by the root window."""
+"""Geometry audit: enforce the minimum window and detect clipped controls."""
 import io
 import os
 import sys
@@ -8,43 +8,71 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="repla
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import tcpshark
 
+MIN_WIDTH, MIN_HEIGHT = 1000, 500
 tcpshark.App.check_npcap = lambda self: None
 tcpshark.App.ensure_iperf = lambda self, quiet=False: None
 tcpshark.messagebox.askyesno = lambda *a, **k: False
 app = tcpshark.App()
-app.withdraw()
+app.deiconify()
 nb = app.tab_conn.master
-classes = {"TButton", "TEntry", "TCheckbutton", "TCombobox"}
+classes = {"TButton", "TEntry", "TCheckbutton", "TCombobox", "TLabel", "TLabelframe"}
 failed = []
-for width, height in ((1100, 500), (900, 500)):
+
+# A tiny geometry request must be refused by the window manager.
+app.geometry("533x484")
+app.update()
+actual = (app.winfo_width(), app.winfo_height())
+if actual[0] < MIN_WIDTH or actual[1] < MIN_HEIGHT:
+    failed.append(("minimum", "root", "window", 533, 484, actual[0], actual[1]))
+if app.minsize() != (MIN_WIDTH, MIN_HEIGHT):
+    failed.append(("minimum", "root", "minsize property", *app.minsize(), 0, 0))
+
+for width, height in ((1100, 500), (MIN_WIDTH, MIN_HEIGHT)):
     app.geometry(f"{width}x{height}")
     for tab in (app.tab_conn, app.tab_res, app.tab_trace, app.tab_iperf,
                 app.tab_dns, app.tab_env):
         nb.select(tab)
         app.update()
+        root_width, root_height = app.winfo_width(), app.winfo_height()
         root_x, root_y = app.winfo_rootx(), app.winfo_rooty()
+
+        # The notebook request includes its complete tab strip. The bottom bar
+        # has a long label that must remain inside the root as well.
+        for widget, name in ((nb, "notebook and tabs"), (app.btn_frame, "capture bar")):
+            if widget.winfo_reqwidth() > root_width + 1:
+                failed.append((root_width, nb.tab(tab, "text").strip(), name,
+                               widget.winfo_reqwidth(), 0, root_width, 0))
+            x = widget.winfo_rootx() - root_x
+            y = widget.winfo_rooty() - root_y
+            right = x + widget.winfo_width()
+            bottom = y + widget.winfo_height()
+            if x < 0 or y < 0 or right > root_width + 1 or bottom > root_height + 1:
+                failed.append((root_width, nb.tab(tab, "text").strip(), name,
+                               x, y, right, bottom))
+
         stack = [tab]
         while stack:
             parent = stack.pop()
-            stack.extend(parent.winfo_children())
-            for widget in parent.winfo_children():
+            children = parent.winfo_children()
+            stack.extend(children)
+            for widget in children:
                 if widget.winfo_class() not in classes or not widget.winfo_manager():
                     continue
                 x = widget.winfo_rootx() - root_x
                 y = widget.winfo_rooty() - root_y
-                right = x + widget.winfo_width()
-                bottom = y + widget.winfo_height()
-                if x < 0 or y < 0 or right > width + 1 or bottom > height + 1:
-                    name = str(widget.cget("text")) if widget.winfo_class() != "TEntry" else "Entry"
-                    failed.append((width, nb.tab(tab, "text").strip(), name, x, y, right, bottom))
-app.geometry("1100x500")
-app.update()
-bar_bottom = app.btn_frame.winfo_y() + app.btn_frame.winfo_height()
-if bar_bottom > app.winfo_height() + 1:
-    failed.append((1100, "bottom", "capture bar", 0, app.btn_frame.winfo_y(), 0, bar_bottom))
+                actual_width, actual_height = widget.winfo_width(), widget.winfo_height()
+                right = x + actual_width
+                bottom = y + actual_height
+                name = str(widget.cget("text")) if widget.winfo_class() != "TEntry" else "Entry"
+                if (x < 0 or y < 0 or right > root_width + 1 or bottom > root_height + 1 or
+                        actual_width + 1 < widget.winfo_reqwidth() or
+                        actual_height + 1 < widget.winfo_reqheight()):
+                    failed.append((root_width, nb.tab(tab, "text").strip(), name,
+                                   x, y, right, bottom))
+
 app.destroy()
 if failed:
     for row in failed:
         print("CLIPPED", row)
     sys.exit(1)
-print("LAYOUT OK: controls fit at 1100x500 and 900x500 on all six tabs")
+print("LAYOUT OK: minimum 1000x500 is enforced; every control fits on all six tabs")

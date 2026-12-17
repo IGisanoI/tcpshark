@@ -36,6 +36,7 @@ class App(tk.Tk):
         super().__init__()
         self.title(APP_TITLE)
         self.geometry("1100x600")
+        self.minsize(1000, 500)
         self.counters = {}        # (local, remote) -> bytes
         self.counter_lock = threading.Lock()
         self.capture = None
@@ -350,19 +351,15 @@ class App(tk.Tk):
         ttk.Label(ebar, foreground="#666",
                   text=("VPN, прокси, обходы DPI, системный прокси, ручной DNS, "
                         "hosts, туннельные адаптеры")).pack(side="left", padx=10)
-        self.env_text = tk.Text(self.tab_env, height=16, wrap="word",
-                                state="disabled", font=("Consolas", 9),
-                                background="#fafafa")
-        esb = ttk.Scrollbar(self.tab_env, orient="vertical",
-                            command=self.env_text.yview)
-        self.env_text.configure(yscrollcommand=esb.set)
-        self.env_text.pack(side="left", fill="both", expand=True)
-        esb.pack(side="right", fill="y")
-        for tag, color in (("ok", "#0a7a2f"), ("warn", "#b06000"), ("bad", "#c02020"),
-                           ("head", "#204a87"), ("dim", "#777777")):
-            self.env_text.tag_configure(tag, foreground=color)
+
+        # Fixed action areas must be packed before the expanding report. Keeping
+        # them below it prevents the report's requested width from pushing the
+        # action buttons beyond the right edge of a small window.
         fix = ttk.LabelFrame(self.tab_env, text=" Действия (исправления) ", padding=6)
-        fix.pack(fill="x", pady=6)
+        archive_button = ttk.Button(self.tab_env, text="📦 Собрать архив для админов",
+                                    command=self.collect_escalation)
+        archive_button.pack(side="bottom", anchor="w", pady=(0, 4))
+        fix.pack(side="bottom", fill="x", pady=6)
         ttk.Button(fix, text="Отключить системный прокси",
                    command=self.env_disable_proxy).pack(side="left")
         ttk.Button(fix, text="Очистить DNS-кэш",
@@ -374,8 +371,18 @@ class App(tk.Tk):
                    command=self.env_refresh_adapters).pack(side="left", padx=2)
         ttk.Button(fix, text="Сбросить адаптер",
                    command=self.env_reset_adapter).pack(side="left", padx=6)
-        ttk.Button(self.tab_env, text="📦 Собрать архив для админов",
-                   command=self.collect_escalation).pack(anchor="w", pady=(0, 4))
+
+        self.env_text = tk.Text(self.tab_env, height=16, wrap="word",
+                                state="disabled", font=("Consolas", 9),
+                                background="#fafafa")
+        esb = ttk.Scrollbar(self.tab_env, orient="vertical",
+                            command=self.env_text.yview)
+        self.env_text.configure(yscrollcommand=esb.set)
+        self.env_text.pack(side="left", fill="both", expand=True)
+        esb.pack(side="right", fill="y")
+        for tag, color in (("ok", "#0a7a2f"), ("warn", "#b06000"), ("bad", "#c02020"),
+                           ("head", "#204a87"), ("dim", "#777777")):
+            self.env_text.tag_configure(tag, foreground=color)
         self.env_thread = None
 
         self.btn_frame = bottom

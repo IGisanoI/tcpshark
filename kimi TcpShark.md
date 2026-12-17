@@ -35,6 +35,7 @@
 - **D22 (2026-12-17):** Prepare the existing private GitHub repository for public access by replacing its online history with one clean v1.12.0 commit and replacing old tags/releases. Keep a private local backup. Do not change repository visibility to public without a separate final approval after verification. Verification found that GitHub still serves an unreferenced old commit by its exact SHA; force-push and tag deletion do not purge it. Public access remains blocked until GitHub purges old objects or the repository is recreated.
 - **D23 (2026-12-18):** Danil chose repository deletion and recreation under the same `tcpshark` name after the old commit survived the history rewrite. Preserve the private mirror, clean source and verified v1.12.0 ZIP locally. Recreate the repository as PRIVATE, restore only the clean source/release, and verify the old commit is unavailable. Public visibility still requires separate approval.
 - **D24 (2026-12-18):** Danil explicitly approved public visibility after the recreated private repository passed old-SHA 404, clean-ref and release-hash verification. Change only visibility; no further application changes belong to this step.
+- **D25 (2026-12-18):** Fix scaling with a 1000×500 minimum window, unchanged 1100×600 default, and environment actions packed below the expanding report. Strengthen the layout audit to cover minimum enforcement, labels, nested controls, tab strip and bottom bar. Publish a normal public v1.12.1 release without history rewriting.
 
 ## 3. History
 
@@ -414,32 +415,47 @@
 - Danil confirmed manual deletion. The old repository returned 404 before recreation;
   new private repository ID 1501077263 replaced old ID 1472849297. Clean source and
   the verified v1.12.0 release are restored under the same repository name.
-- After recreation, the old commit must return 404, remote refs must contain only
-  clean main/v1.12.0, and the downloaded release ZIP must still match SHA-256
+- After recreation, the old commit returned No commit found, remote refs contained only
+  clean main/v1.12.0, and the downloaded release ZIP matched SHA-256
   `4d6bfcec20db745c1421321713c4f2d424f585dc928d789035c0c4bdf65af0bd`.
-- Danil explicitly approved public access (D24). Visibility is switched only after the
-  old commit returns 404 and the restored release ZIP passes its independent hash check.
-  Anonymous public repository, release and old-SHA checks are required after the switch.
+- Danil explicitly approved public access (D24). Anonymous public repository and release
+  access passed; the old commit remained unavailable and the public ZIP hash matched.
+
+### Session 20 (2026-12-18) — minimum window and complete controls, v1.12.1
+- Danil supplied five clipped-window screenshots and selected layout fix option 1 (D25).
+  Measurements showed environment requested width 1351 px because its expanding report
+  was packed beside the action panel; the bottom bar requested 916 px.
+- Added `minsize(1000, 500)`, kept the 1100×600 default, and packed environment actions
+  plus archive below the report before the expanding text. Environment requested width
+  fell to 754 px. No diagnostic commands or report logic changed.
+- Rebuilt the layout gate: tiny 533×484 geometry is refused; labels, nested controls,
+  notebook/tab strip and bottom bar are checked at 1100×500 and 1000×500. Direct
+  screenshots of all six tabs at 1000×500 were opened and visually passed.
+- Verification: 95 smoke + 25 controlled site/DNS checks PASS; strengthened layout and
+  packaged launch/ZIP gates PASS. EXE 11,422,619 bytes; ZIP 11,143,631 bytes; SHA-256
+  `8f1391e65f1ba1821a176f6ea3eedcbf393ff24ca6db379714dcb64ad9cd2adf`.
+- Published as a normal public v1.12.1 commit/pre-release. Clean v1.12.0 remains available;
+  no history rewrite. Danil's display-scaling field check remains the final real-use gate.
 
 ## 4. Files
 | File | State |
 | --- | --- |
 | `C:\LLM\Goodline\TcpShark\` | Published canonical v1.10.1, untouched in session 16 |
-| `C:\LLM\Goodline\App\TcpShark\` | **v1.12.0 working source + verified build; clean public-ready release** |
+| `C:\LLM\Goodline\App\TcpShark\` | **v1.12.1 working source + verified public release** |
 | `C:\LLM\Goodline\App\TcpShark_v1.2_full.zip` | Original v1.2 archive, retained |
 | `C:\LLM\Goodline\App\legacy-builds\` | 11 historical release ZIPs, hash-verified |
-| `C:\LLM\Goodline\App\field_*\` | Evidence/reports/screenshots; v1.11.0 proof added |
+| `C:\LLM\Goodline\App\field_*\` | Evidence/reports/screenshots; six-tab minimum-size proof added 2026-12-18 |
 | `tcpshark\` (package, 14 modules) | Six-tab app; new shared site/DNS engines |
 | `build.py` | Build pipeline, tested — produces exe + colleague zip |
 | `README.md` | Russian project guide, published on GitHub |
 | `tests\smoke_test.py` | 95 checks including manual iperf and silent trace tails, PASS |
 | `tests\site_dns_test.py` | 25 controlled website/DNS/report checks, PASS |
-| `tests\layout_audit.py` | Six-tab short-window geometry gate, PASS |
+| `tests\layout_audit.py` | Enforced 1000×500 minimum; labels/nested controls/tab strip/bottom gate, PASS |
 | `tests\iperf_live_audit.py` | Earlier real startup/final summary gate, unchanged |
 | `tests\package_audit.py` | Packaged launch + PrintWindow + ZIP gate, PASS |
 | `tools\split_source.py` | The v1.2→package slicer (historical record) |
-| `docs\` | 6 docs, updated through v1.11.0 website/DNS work |
-| `App\TcpShark\dist\` | TcpShark_v1.12.0.zip + EXE 11,423,320 bytes, verified |
+| `docs\` | 6 docs, updated through v1.12.1 scaling work |
+| `App\TcpShark\dist\` | TcpShark_v1.12.1.zip + EXE 11,422,619 bytes, verified |
 
 ## 5. To-do
 
@@ -451,6 +467,7 @@
 - [x] Reliable website/DNS diagnostics + report actions/escalation — DONE v1.11.0 (D19)
 - [ ] Field-check v1.11.0 on the same website from office and subscriber PCs; compare reports
 - [ ] Field-check v1.12.0: enter a real iperf server and repeat the previously truncated ICMP-blocked trace
+- [ ] Field-check v1.12.1 at Danil's display scaling: try to shrink below 1000×500 and inspect all six tabs
 ### Comprehensive programme (agreed 2026-11-29; D12–D15)
 
 **Phase A — reliability first (code complete in v1.6.0)**
@@ -514,20 +531,17 @@
 - No partner ideas list; no internal Goodline software integration (D5/D8).
 
 ### Handoff for the next chat
-- Current build: `C:\LLM\Goodline\App\TcpShark\dist\TcpShark_v1.12.0.zip`.
-  The iperf server is manual and unsaved; traceroute retains silent tails through
-  TTL 30 unless the destination answers. D21/D22 are final.
-- Gates: 95 smoke + 25 controlled site/DNS checks, six-tab layout, packaged launch,
-  valid ZIP and main/iperf screenshots all PASS. New EXE/ZIP contain no old server
-  address. Visual proof lives in `App\field_20261217`; package screenshot is
-  `App\TcpShark_v1.12.0_preview.png`.
-- GitHub publication uses a single clean v1.12.0 commit and a private mirror backup.
-  The repository was manually deleted by Danil and recreated privately under a new
-  GitHub ID (D23). Public visibility is explicitly approved (D24) after old-SHA 404
-  and release hash checks; anonymous public verification is required after the switch.
-- Next field gates: enter a real iperf server and run a 10-second test; repeat the
-  previously truncated route and confirm silent trailing rows and later answers.
-  The earlier office/subscriber website comparison also remains open.
+- Current build: `C:\LLM\Goodline\App\TcpShark\dist\TcpShark_v1.12.1.zip`.
+  Minimum window 1000×500 is enforced; environment actions sit below the report.
+  Manual unsaved iperf and silent trace tails through TTL 30 remain unchanged.
+- Gates: 95 smoke + 25 controlled site/DNS checks, strengthened six-tab layout,
+  packaged launch and valid ZIP all PASS. All six minimum-size screenshots were opened
+  and visually checked in `App\field_20261218\minimum`; package screenshot is
+  `App\TcpShark_v1.12.1_preview.png`.
+- GitHub is PUBLIC. v1.12.1 is a normal commit/pre-release; clean v1.12.0 remains.
+  Repository recreation removed the old private-address history (D23/D24).
+- Next field gates: at Danil's display scaling, try to shrink below 1000×500 and inspect
+  all six tabs. Also run manual iperf and repeat the previously truncated trace.
 - Previous capture field gate PASSED. OBS and one-button work stay dropped. No IPv6
   expansion (D15). HTTPS still hides content (D16); no-SNI names are never invented.
 
@@ -537,4 +551,4 @@
 - Judge every feature by one question: does it shorten the call or improve the diagnosis?
 - Output style for the app (from TcpShark context): simple and short, no auto-verdict summaries unless the user asks.
 - Every code change must keep `python tests\smoke_test.py` green; every release is built with `python build.py`.
-- Git workflow (repo: https://github.com/IGisanoI/tcpshark, PRIVATE): commit changes with clear messages; `git push` when a work chunk is done. GitHub credentials are cached in Windows Credential Manager on Danil's PC. NOTE (2026-11-26): the GitHub MCP plugin calls glitched in-session (would not emit); repo was created via the REST API with the cached credential instead. Retry the plugin next time.
+- Git workflow (repo: https://github.com/IGisanoI/tcpshark, PUBLIC): commit changes with clear messages; `git push` when a work chunk is done. GitHub credentials are cached in Windows Credential Manager on Danil's PC. NOTE (2026-11-26): the GitHub MCP plugin calls glitched in-session (would not emit); repo was created via the REST API with the cached credential instead. Retry the plugin next time.
