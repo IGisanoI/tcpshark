@@ -1,0 +1,15 @@
+# Build artifacts (regenerate with build.py)
+build/
+dist/
+*.spec
+
+# Runtime downloads / outputs
+iperf3/
+dumps/
+
+# Colleague archive payload (exe regenerates via build.py)
+package/*.exe
+
+# Python
+__pycache__/
+*.pyc
